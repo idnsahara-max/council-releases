@@ -24,11 +24,12 @@ function setupUpdates(win) {
       type: "info", buttons: ["تحديث الآن", "لاحقا"], defaultId: 0, cancelId: 1,
       title: "تحديث متوفر",
       message: "يوجد إصدار جديد من البرنامج (" + info.version + ").",
-      detail: "بياناتك وملفاتك لن تتأثر. سيُعاد تشغيل البرنامج بعد التثبيت."
+      detail: "بياناتك وملفاتك لن تتأثر. سيُعاد تشغيل البرنامج تلقائيا بعد التثبيت."
     });
     if (r.response === 0) autoUpdater.downloadUpdate();
   });
-  autoUpdater.on("update-downloaded", () => autoUpdater.quitAndInstall());
+  // تثبيت صامت (بدون معالج) ثم إعادة تشغيل البرنامج تلقائيا
+  autoUpdater.on("update-downloaded", () => autoUpdater.quitAndInstall(true, true));
   autoUpdater.on("error", () => {}); // بلا إنترنت: يعمل البرنامج بشكل عادي
   autoUpdater.checkForUpdates().catch(() => {});
 }
