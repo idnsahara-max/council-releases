@@ -1699,7 +1699,7 @@ ${L.length?`<div class="rtwrap"><table class="t rtab"><tr><th style="width:150px
 function referredRepsCard(c){
   const vr=c.viewRound||0;const L=c.reporters.map((r,i)=>[r,i]).filter(([r])=>(r.round||0)===vr&&(r.dirAct==="refer"||(vr&&r.cause==="yes")));
   if(!L.length)return"";
-  return`<div class="card"><h3>📑 التقارير التي أُحيل بسببها التلميذ على هذا المجلس (${L.length})</h3><div class="rtwrap"><table class="t rtab"><tr><th style="width:96px">التقرير</th><th style="width:100px">التاريخ</th><th>المحرر</th><th>المخالفة</th></tr>${L.map(([r,i])=>`<tr class="rtr-red"><td><b>تقرير ${String(i+1).padStart(2,"0")}</b></td><td>${r.date?short(r.date):"—"}</td><td>${[r.name,r.rank,r.subject].filter(x=>x&&String(x).trim()).map(esc).join(" — ")||"—"}</td><td>${esc(r.offense||(OFF_M[r.offId]&&OFF_M[r.offId].t)||(r.report||"").slice(0,80))}</td></tr>`).join("")}</table></div></div>`;
+  return`<div class="card"><h3>📑 التقارير التي أُحيل بسببها التلميذ على المجلس رقم ${String(vr||((c.rounds||[]).length+1)).padStart(2,"0")} <span style="font-weight:400;font-size:.8em">— عدد التقارير: ${L.length}</span></h3><div class="rtwrap"><table class="t rtab"><tr><th style="width:96px">التقرير</th><th style="width:100px">التاريخ</th><th>المحرر</th><th>المخالفة</th></tr>${L.map(([r,i])=>`<tr class="rtr-red"><td><b>تقرير ${String(i+1).padStart(2,"0")}</b></td><td>${r.date?short(r.date):"—"}</td><td>${[r.name,r.rank,r.subject].filter(x=>x&&String(x).trim()).map(esc).join(" — ")||"—"}</td><td>${esc(r.offense||(OFF_M[r.offId]&&OFF_M[r.offId].t)||(r.report||"").slice(0,80))}</td></tr>`).join("")}</table></div></div>`;
 }
 function councilHead(c){
   if(!isCOpen(c))return"";
@@ -2076,7 +2076,7 @@ document.getElementById("bDemo").onclick=()=>{
   if(DB.cases.some(c=>c.demo)&&!confirm("إعادة الملف النموذجي إلى حالته الأصلية الكاملة؟ (تُمسح أي تعديلات عليه)"))return;
   DB.cases=DB.cases.filter(c=>!c.demo);const c=makeDemo();c.demoV=3;DB.cases.push(c);demoScan(c);curId=c.id;tab="st";dashView=false;save();rerender();
 };
-const APP_VER="1.0.13";
+const APP_VER="1.0.14";
 const verNow=()=>{try{return(window.appApi&&window.appApi.version())||APP_VER}catch(e){return APP_VER}};
 document.getElementById("ver").textContent="الإصدار "+verNow();
 (function(){const T=document.getElementById("clkT"),D=document.getElementById("clkD");
