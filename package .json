@@ -1,0 +1,29 @@
+{
+  "name": "disciplinary-council",
+  "version": "1.0.16",
+  "description": "برنامج المجلس التأديبي",
+  "main": "main.js",
+  "author": "EduTech Vision",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win nsis"
+  },
+  "dependencies": {
+    "electron-updater": "6.3.9"
+  },
+  "devDependencies": {
+    "electron": "33.2.0",
+    "electron-builder": "25.1.8"
+  },
+  "build": {
+    "appId": "dz.school.disciplinecouncil",
+    "productName": "برنامج المجلس التأديبي",
+    "asar": true,
+    "artifactName": "EduDiscipline-Setup-${version}.${ext}",
+    "files": ["main.js", "preload.js", "icon.png", "app/**/*"],
+    "win": { "target": ["nsis"], "icon": "icon.ico" },
+    "nsis": { "oneClick": false, "allowToChangeInstallationDirectory": true, "createDesktopShortcut": true, "deleteAppDataOnUninstall": false, "shortcutName": "EduDiscipline" },
+    "publish": [{ "provider": "github", "owner": "idnsahara-max", "repo": "council-releases" }],
+    "directories": { "output": "dist" }
+  }
+}
