@@ -514,7 +514,7 @@ function makeDemo(){
   const r2=mk(Object.assign({name:"قاسمي رشيد",job:"أستاذ(ة) المادة",rank:"أستاذ رئيسي",subject:"الرياضيات",date:iso(96),time:"10:25",report:"قام التلميذ بتخريب طاولتين وكرسي داخل القسم وإتلاف جهاز العرض أثناء الحصة، ورفض الاعتراف بالفعل رغم التنبيه.",offense:"إتلاف ممتلكات المؤسسة وتجهيزاتها",offId:"d2b",proposal:"إحالة على مجلس التأديب",cause:"yes",dirAct:"refer",absJ:"0",absU:"4",supNote:"الواقعة موثّقة بمعاينة المشرف. غيابات الشهر: 2 غير مبررة (4 حصص).",gsRole:"مستشار التربية",gsName:"لعروسي نادية",gsRank:"مستشار رئيسي",gsNote:"تحقيق أولي: تأكدت الواقعة بشهادة تلميذين، واستُقبل الولي واستُمع إلى التلميذ بحضوره. أقترح الإحالة على المجلس.",headProp:"خطأ من الدرجة الثانية (م 27) وعود بعد توبيخ، أقترح الإحالة على مجلس التأديب.",supName:"بوزيد سمير",supRank:"مشرف رئيسي",headName:"بن سالم يوسف",headRank:"ناظر"},fu(94)));
   c.reporters=[r1,r2];
   c.dirNotes="التلميذ سبقت معاقبته بتوبيخ بتاريخ "+short(iso(118))+"، وعاد إلى السلوك المخالف.";
-  c.absences=[{id:uid(),from:iso(150),to:iso(150),days:"1",sessions:"2",type:"unj",sel:"",penDate:""},{id:uid(),from:iso(140),to:iso(139),days:"2",sessions:"4",type:"unj",sel:"",penDate:""},{id:uid(),from:iso(132),to:iso(132),days:"1",sessions:"2",type:"unj",sel:"",penDate:""},{id:uid(),from:iso(125),to:iso(125),days:"1",sessions:"2",type:"j",sel:"",penDate:""},{id:uid(),from:iso(101),to:iso(101),days:"1",sessions:"2",type:"unj",sel:"",penDate:""}];
+  c.absences=[{id:uid(),from:iso(150),to:iso(150),days:"1",sessions:"2",type:"unj",sel:"",penDate:""},{id:uid(),from:iso(140),to:iso(139),days:"2",sessions:"4",type:"unj",sel:"",penDate:""},{id:uid(),from:iso(132),to:iso(132),days:"1",sessions:"2",type:"unj",sel:"إنذار مكتوب",penDate:iso(130)},{id:uid(),from:iso(125),to:iso(125),days:"1",sessions:"2",type:"j",sel:"",penDate:""},{id:uid(),from:iso(101),to:iso(101),days:"1",sessions:"2",type:"unj",sel:"",penDate:""}];
   const pool=["عبد القادر بن ناصر","لعرج يوسف","بن حمو فاطمة","زروقي محمد","مداني سعاد","بلقاسم نور الدين","حمداوي ليلى","بوعلام سفيان"];
   const fill=(d)=>{
     c.members=S.members.map((m,k)=>({role:m.role,name:m.name||pool[k%pool.length],status:k===S.members.length-1&&S.members.length>4?"excused":"present"}));
@@ -883,10 +883,10 @@ ab:c=>{const A=c.absences,unj=A.filter(a=>a.type!=="j"),lim=+S.absLimit||3;
    ${fld("c",`absences.${i}.type`,"الحالة",{opts:[["unj","غير مبرر"],["j","مبرر"]],w:"s2",re:1})}
    ${un?`<label class="f s2"><span>الإجراء</span><select class="sanc${ref?" refer":""}" data-r="c" data-p="absences.${i}.sel" data-re="1">${opts.map(([k,t])=>`<option value="${esc(k)}"${a.sel===k?" selected":""}>${esc(t)}</option>`).join("")}</select></label>`:'<div class="f s2"></div>'}
    <button class="sm dng xdel" data-act="delAbs" data-i="${i}" title="حذف هذا الغياب">🗑</button>
-   ${un&&a.sel&&!ref?`${fld("c",`absences.${i}.penDate`,"تاريخ القرار",{type:"date",w:"s3"})}${di>=0?`${fld("c",`decisions.${di}.no`,"رقم القرار",{w:"s2"})}${fld("c",`decisions.${di}.noteNo`,"رقم التبليغ",{w:"s2"})}${fld("c",`decisions.${di}.noteDate`,"تاريخ التبليغ",{type:"date",w:"s3"})}${fld("c",`decisions.${di}.details`,"تفاصيل تظهر في القرار (اختياري)",{w:"w12"})}`:""}`:""}
+   ${un&&a.sel&&!ref?`${fld("c",`absences.${i}.penDate`,"تاريخ القرار",{type:"date",w:"s3"})}${di>=0?`${fld("c",`decisions.${di}.no`,"رقم القرار",{w:"s2"})}${fld("c",`decisions.${di}.noteNo`,"رقم التبليغ",{w:"s2"})}${fld("c",`decisions.${di}.noteDate`,"تاريخ التبليغ",{type:"date",w:"s3"})}${fld("c",`decisions.${di}.details`,"تفاصيل تظهر في القرار (اختياري)",{w:"w12"})}<div class="f w12" style="display:flex;flex-direction:row;gap:12px;align-items:center;flex-wrap:wrap"><span class="hint" style="margin:0">الوثائق:</span>${pvBtns("pvAbs",i,"dec","قرار العقوبة","قرار العقوبة")}${pvBtns("pvAbs",i,"not","تبليغ الولي","تبليغ الولي")}</div>`:""}`:""}
    ${ref?'<div class="f w12"><span style="color:#b91c1c">⚖ سيُحال التلميذ على مجلس التأديب بسبب هذه الغيابات، وتنتقل تلقائيًا إلى «أسباب الإحالة».</span></div>':""}
    </div></div>`}).join("")||'<div class="hint">لا توجد غيابات مسجلة.</div>'}
-  <button class="sm pri" data-act="addAbs">＋ إضافة غياب</button></div>`},
+  <div class="row" style="margin-top:8px"><button class="sm pri" data-act="addAbs">＋ إضافة غياب</button>${unj.length?pvBtns("pvAbs",0,"rec","سجل الغيابات غير المبررة","سجل الغيابات غير المبررة"):""}</div></div>`},
 
 rs:c=>`${referredRepsCard(c)}<div class="card"><h3>أسباب الإحالة على مجلس التأديب</h3><p class="hint">${c.rsMode==="auto"?"تُبنى آليا من التقارير المحالة: اسم المحرر ووظيفته ورتبته وتاريخ التحرير والمخالفة وتكييفها. للتعديل غيّر بيانات التقرير نفسه.":"الوقائع وأسباب الإحالة فقط، بالتفصيل."} وهي مستقلة عن ملاحظات الأطراف (تبويب «ملاحظات الأطراف»). تظهر في صفحة الملف الأولى وفي الاستدعاءات.</p>
 <div class="grid">${fld("c","refDate","تاريخ الإحالة",{type:"date",w:"w3"})}
@@ -1135,7 +1135,8 @@ function docNotice(c,d){
   const sbj=cn?"تبليغ بقرار مجلس تأديبي":`تبليغ بعقوبة من الدرجة ${DG}${d1No(c,d)?" (رقم "+d1No(c,d)+")":""}`;
   const att=cn?"نسخة من قرار مجلس تأديبي":`نسخة من قرار عقوبة من الدرجة ${DG}`;
   const basis=cn?`بناء على المجلس التأديبي المنعقد بتاريخ ${long(c.sess.date)}`:`بناء على الصلاحيات المخولة لمدير المؤسسة بموجب ${esc(S.refShort.replace(/^القرار رقم/,"القرار"))}`;
-  const why=cn?`وذلك بعد تكييف المخالفات المنسوبة إليه أخطاء من الدرجة ${DG}،`:`وذلك${rr[0]?` بناء على تقرير ${rr[0].job?esc(rr[0].job)+" ":"السيد(ة) "}${esc(rr[0].name)||"……"} المحرَّر بتاريخ ${rr[0].date?long(rr[0].date):"……"}،`:""} وبعد تكييف المخالفة المنسوبة إليه خطأ من الدرجة ${DG}،`;
+  const ab=d.fromAbs?c.absences.find(x=>x.id===d.fromAbs):null;
+  const why=d.fromAbs?`وذلك بسبب غيابه غير المبرر${ab?" "+absTxt(ab):""}، وبعد تكييف هذا الغياب خطأ من الدرجة ${DG}،`:cn?`وذلك بعد تكييف المخالفات المنسوبة إليه أخطاء من الدرجة ${DG}،`:`وذلك${rr[0]?` بناء على تقرير ${rr[0].job?esc(rr[0].job)+" ":"السيد(ة) "}${esc(rr[0].name)||"……"} المحرَّر بتاريخ ${rr[0].date?long(rr[0].date):"……"}،`:""} وبعد تكييف المخالفة المنسوبة إليه خطأ من الدرجة ${DG}،`;
   return`${hdr(c,{date:d.noteDate||d.date,no:d.noteNo})}${leftBlock(`<b>مدير ${esc(S.kind)}</b><br>إلى ${sal(c)} <b>${esc(c.gd.name)}</b><br>${guardianWord(c)} التلميذ: <b>${esc(stName(c))}</b> — قسم ${esc(c.st.cls)}<br>العنوان: ${blank(c.gd.address)}`)}
 <p class="sbj"><b>الموضوع:</b> ${sbj}.</p><p class="ref"><b>المرجع:</b> ${esc(S.refShort)}<br><b>المرفقات:</b> ${att}</p>
 <p>${basis}، يؤسفني أن أعلمكم بصفتكم ${guardianWord(c)} التلميذ: <b>${esc(stName(c))}</b> المولود بتاريخ ${short(c.st.birth)}${c.st.birthPlace?" بـ "+esc(c.st.birthPlace):""}، من قسم ${esc(c.st.cls)}، ${why}</p>
@@ -1430,6 +1431,9 @@ document.addEventListener("click",e=>{
   else if(act==="closeCouncil"){loadRound(c,0);syncDir(c);cOpen=false;tab="cl"}
   else if(act==="openRep"){repOpenCase=c.id;repOpen=(repOpenCase===c.id&&repOpen===i)?-1:i}
   else if(act==="printRep"){const r=c.reporters[i];previewPrint("تقرير سلوكي — "+(r.name||"محرر"),repForm(c,r,i,""),{wm:true});return}
+  else if(act==="pvAbs"){const ab=c.absences[i];const k=a.dataset.k;const fp=a.dataset.p==="1";
+    if(k==="rec"){previewPrint("سجل الغيابات غير المبررة",docAbsences(c),{wm:true,fp})}
+    else if(ab){const d=c.decisions.find(x=>x.fromAbs===ab.id);if(d)previewPrint((k==="dec"?"قرار العقوبة — ":"تبليغ الولي — ")+"غياب "+(i+1),k==="dec"?docDecision(c,d):docNotice(c,d),{wm:true,fp})}return}
   else if(act==="pvDoc"){const r=c.reporters[i];const d=covered(c,r.id);if(d){const dec=a.dataset.k==="dec";const rn="تقرير "+String(i+1).padStart(2,"0");previewPrint((dec?"قرار العقوبة — ":"تبليغ الولي — ")+rn,dec?docDecision(c,d):docNotice(c,d),{wm:true,fp:a.dataset.p==="1"})}return}
   else if(act==="printFu"){const r=c.reporters[i];previewPrint("ورقة المتابعة — "+(r.name||"تقرير"),followForm(c,r,i),{wm:true});return}
   else if(act==="rmArt"){const r=c.reporters[i];r.arts=artsOf(r).filter(n=>n!==+a.dataset.n).join(",")}
@@ -1728,6 +1732,7 @@ function roundBar(c){
   return`<div class="rbar"><b>⚖ الإحالات على مجلس التأديب لهذا التلميذ:</b>${(c.rounds||[]).map(R=>chip(R.no,"الإحالة "+R.no+(R.sess&&R.sess.date?" · "+short(R.sess.date):""),cv===R.no,"")).join("")}${openExists?chip(0,"الإحالة "+(n+1)+" (جارية)",cv===0," cur"):`<span class="rnone">${cv?"لا توجد إحالة جارية":""}</span>`}${cv?`<span class="rinfo">أنت تعرض الإحالة ${cv} — تبويبات 4 إلى 11 تخصها وحدها. للعودة اضغط «${openExists?"الإحالة "+(n+1)+" (جارية)":"التقارير"}».</span>`:""}${cv&&!openExists?`<button class="rchip" data-act="gotoRound" data-k="0">↩ العودة للملف</button>`:""}</div>`;
 }
 function roundSel(c){return""}
+function pvBtns(act,i,k,t,lab){return`<span style="display:inline-flex;align-items:center;gap:3px;margin:1px 4px 1px 0"><b style="font-size:12px">${lab}</b><button type="button" class="sm" data-act="${act}" data-i="${i}" data-k="${k}" title="معاينة ${t}">👁</button><button type="button" class="sm" data-act="${act}" data-i="${i}" data-k="${k}" data-p="1" title="معاينة ثم طباعة ${t}">🖨</button></span>`}
 function pvCell(c,r,i,act){
   if(act!=="d1")return"<span style='color:#94a3b8'>—</span>";
   const d=covered(c,r.id);if(!d)return"<span style='color:#94a3b8'>—</span>";
@@ -2208,7 +2213,7 @@ document.getElementById("bDemo").onclick=()=>{
   if(DB.cases.some(c=>c.demo)&&!confirm("إعادة الملف النموذجي إلى حالته الأصلية الكاملة؟ (تُمسح أي تعديلات عليه)"))return;
   DB.cases=DB.cases.filter(c=>!c.demo);const c=makeDemo();c.demoV=3;DB.cases.push(c);demoScan(c);curId=c.id;tab="st";dashView=false;save();rerender();
 };
-const APP_VER="1.0.15";
+const APP_VER="1.0.16";
 const verNow=()=>{try{return(window.appApi&&window.appApi.version())||APP_VER}catch(e){return APP_VER}};
 document.getElementById("ver").textContent="الإصدار "+verNow();
 (function(){const T=document.getElementById("clkT"),D=document.getElementById("clkD");
