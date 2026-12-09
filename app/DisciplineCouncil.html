@@ -54,7 +54,7 @@ table.t input,table.t select{border-color:transparent;padding:5px}
 .docs iframe{width:100%;height:78vh;border:1px solid var(--line);background:#fff;border-radius:8px}
 .chk{display:flex;gap:8px;align-items:center;padding:6px 4px}.chk input{width:auto}
 dialog{border:0;border-radius:12px;padding:0;width:min(900px,94vw);box-shadow:0 20px 60px #0005}
-dialog::backdrop{background:#0006}
+dialog::backdrop{background:#0006}#pvDlg{width:min(1000px,96vw)}#pvDlg .in{padding:12px;overflow:hidden}#pvF{width:100%;height:74vh;border:1px solid var(--line);border-radius:8px;background:#8f9aa6}.scg{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px}.scg select,.scg input{width:100%;box-sizing:border-box}.scg label{display:flex;flex-direction:column;gap:2px;font-size:12.5px}.pvbar{align-items:center;margin-bottom:8px}.pvbar h2{margin:0;font-size:16px}
 dialog .in{padding:18px;max-height:84vh;overflow:auto}
 @media (max-width:900px){aside{width:220px}.docs{grid-template-columns:1fr}.f,.f.w2,.f.w3{grid-column:span 12}}
 
@@ -299,6 +299,7 @@ dialog#lockDlg::backdrop{background:#0b1d3f;backdrop-filter:none}
 </div>
 </div>
 <dialog id="dlg"><div class="in" id="dlgBody"></div></dialog>
+<dialog id="pvDlg"><div class="in" id="pvBody"></div></dialog>
 <dialog id="lockDlg"></dialog>
 
 <script>
@@ -1300,6 +1301,16 @@ ul.dash{list-style:none;padding:0;margin:8px 0}ul.dash li:before{content:"- ";}.
 const WM=`<div class="wm">نسخة تجريبية</div>`;
 const COMPACT_CSS=`.pg{text-indent:1.2cm;text-align:justify;line-height:1.85;margin:3pt 0}.pg.dots{border-bottom:1px dotted #555;text-indent:0;height:26pt}.sgn{text-align:left;margin:2pt 0 8pt}.pgr{text-align:justify;line-height:1.8}.pgr br+br{line-height:.6}.wm{position:fixed;top:42%;left:0;right:0;text-align:center;font-size:80pt;color:#00000014;transform:rotate(-30deg);z-index:9;pointer-events:none;font-weight:bold}.conv2{font-size:15pt;line-height:1.28;padding-top:.1cm!important;padding-bottom:.1cm!important}@page cv{size:A4;margin:.8cm 1.27cm .8cm}.conv2{page:cv}.conv2 .half>div{line-height:1.2}.conv2 .lbk{margin:2px 0 4px!important}.conv2 .lbk td{line-height:1.3!important}.conv2 .lbk td:first-child{width:22%!important}.conv2 .sgt{margin-top:2px!important}.conv2 .sgt br:nth-of-type(n+4){display:none}.conv2 .half{height:13.15cm;overflow:hidden;position:relative}.conv2 .hd{margin:0}.conv2 .h2{margin-bottom:2px}.conv2 .sg{margin-top:2px!important}.conv2 h1{font-size:19pt;margin:4px 0}.conv2 .hd,.conv2 .h2{font-size:12pt;margin-bottom:4px}.conv2 p{margin:3px 0}.conv2 table td{font-size:15pt!important}.conv2 .sbj{font-size:16pt}.conv2 .cp{position:absolute;left:0;top:0;border:1px solid #666;border-radius:4px;padding:0 6px;font-size:9pt}.conv2 .cut{text-align:center;color:#666;font-size:10pt;margin:2px 0;border-top:1px dashed #666}.conv2 .sg{margin-top:6px!important}.compact{font-size:13pt;line-height:1.4}.compact .bx,.compact .g{font-size:12pt}.compact h1{font-size:19pt;margin:6px 0}.compact h3{margin:8px 0 3px}`;
 const SCREEN_CSS=`@media screen{body{background:#8f9aa6;padding:18px}.doc{background:#fff;width:21cm;min-height:29.7cm;margin:0 auto 18px;padding:1.27cm;box-shadow:0 2px 12px #0006;box-sizing:border-box}}`;
+function previewPrint(title,body,o={}){
+  const d=document.getElementById("pvDlg");
+  const html=`<html dir="rtl" lang="ar-DZ"><head><meta charset="utf-8"><title>${esc(title)}</title><style>${DOC_CSS}${COMPACT_CSS}${SCREEN_CSS}</style></head><body>${o.wm&&!LIC?WM:""}<section class="doc compact">${LAT(body)}</section></body></html>`;
+  document.getElementById("pvBody").innerHTML=`<div class="row pvbar"><h2>👁 معاينة قبل الطباعة — ${esc(title)}</h2><span style="flex:1"></span><button id="pvPrint" class="pri">🖨 طباعة</button><button id="pvClose">إغلاق</button></div><iframe id="pvF"></iframe>`;
+  document.getElementById("pvF").srcdoc=html;
+  document.getElementById("pvPrint").onclick=()=>{const f=document.getElementById("pvF");f.contentWindow.focus();f.contentWindow.print()};
+  document.getElementById("pvClose").onclick=()=>d.close();
+  if(!d.open)d.showModal();
+  if(o.fp)document.getElementById("pvPrint").focus();
+}
 function buildDocs(c,ids){
   const items=docItems(c).filter(x=>ids.includes(x[0]));
   return (LIC?"":WM)+LAT(items.map(x=>x[3]==="raw"?x[2]():`<section class="doc ${x[3]||""}">${x[2]()}</section>`).join(""));
@@ -1418,8 +1429,9 @@ document.addEventListener("click",e=>{
   else if(act==="openCouncil"){loadRound(c,+a.dataset.k);cOpen=true;cOpenCase=c.id;syncDir(c);tab="rs"}
   else if(act==="closeCouncil"){loadRound(c,0);syncDir(c);cOpen=false;tab="cl"}
   else if(act==="openRep"){repOpenCase=c.id;repOpen=(repOpenCase===c.id&&repOpen===i)?-1:i}
-  else if(act==="printRep"){const r=c.reporters[i];const f=document.createElement("iframe");f.style.cssText="position:fixed;left:-9999px;width:800px;height:600px";document.body.appendChild(f);f.srcdoc=`<html dir="rtl" lang="ar-DZ"><head><meta charset="utf-8"><style>${DOC_CSS}${COMPACT_CSS}</style></head><body>${LIC?"":WM}<section class="doc compact">${LAT(repForm(c,r,i,""))}</section></body></html>`;f.onload=()=>{f.contentWindow.focus();f.contentWindow.print();setTimeout(()=>f.remove(),4000)};return}
-  else if(act==="printFu"){const r=c.reporters[i];const f=document.createElement("iframe");f.style.cssText="position:fixed;left:-9999px;width:800px;height:600px";document.body.appendChild(f);f.srcdoc=`<html dir="rtl" lang="ar-DZ"><head><meta charset="utf-8"><style>${DOC_CSS}${COMPACT_CSS}</style></head><body>${LIC?"":WM}<section class="doc compact">${LAT(followForm(c,r,i))}</section></body></html>`;f.onload=()=>{f.contentWindow.focus();f.contentWindow.print();setTimeout(()=>f.remove(),4000)};return}
+  else if(act==="printRep"){const r=c.reporters[i];previewPrint("تقرير سلوكي — "+(r.name||"محرر"),repForm(c,r,i,""),{wm:true});return}
+  else if(act==="pvDoc"){const r=c.reporters[i];const d=covered(c,r.id);if(d){const dec=a.dataset.k==="dec";const rn="تقرير "+String(i+1).padStart(2,"0");previewPrint((dec?"قرار العقوبة — ":"تبليغ الولي — ")+rn,dec?docDecision(c,d):docNotice(c,d),{wm:true,fp:a.dataset.p==="1"})}return}
+  else if(act==="printFu"){const r=c.reporters[i];previewPrint("ورقة المتابعة — "+(r.name||"تقرير"),followForm(c,r,i),{wm:true});return}
   else if(act==="rmArt"){const r=c.reporters[i];r.arts=artsOf(r).filter(n=>n!==+a.dataset.n).join(",")}
   else if(act==="pickArt"){const r=c.reporters[i];openRules({pick:n=>{const A=artsOf(r);r.arts=(A.includes(n)?A.filter(x=>x!==n):[...A,n].sort((x,y)=>x-y)).join(",");save()},get:()=>artsOf(r),done:()=>renderMain()});return}
   else if(act==="viewFile"){const f=c.reporters[i].files[+a.dataset.k];openFile(f.id,f.name,f.type);return}
@@ -1609,7 +1621,7 @@ function offPrint(tabK){
   const body=tabK==="m"?`<h1>جدول مطابقة الأخطاء والعقوبات — القرار 73</h1><table class="g"><tr><th>الدرجة</th><th>الأخطاء</th><th>الجهة</th><th>العقوبات</th></tr>${[1,2,3,4].map(d=>`<tr><td>${OFF_D[d].n}</td><td>${OFF_L.filter(o=>o.d===d).map(o=>esc(o.t)).join("<br>")}</td><td>${esc(OFF_D[d].who)}</td><td>${OFF_D[d].pen.map(esc).join("<br>")}</td></tr>`).join("")}</table>`
    :tabK==="d"?`<h1>نصوص القرار الوزاري 73 المؤرخ في 12 جويلية 2018</h1>${DEC_CH.map(ch=>`<h3>${esc(ch.t)}</h3>${ch.a.map(a=>`<p><b>المادة ${a[0]} (${esc(a[1])}):</b> ${esc(a[2])}</p>`).join("")}`).join("")}`
    :`<h1>تصنيف الأخطاء حسب القرار 73</h1>${[1,2,3,4].map(d=>`<h3>${OFF_D[d].n} — ${OFF_D[d].tag}</h3><ol>${OFF_L.filter(o=>o.d===d).map(o=>`<li>${esc(o.t)} — ${esc(o.x)} (م ${o.a})</li>`).join("")}</ol><p>الجهة: ${esc(OFF_D[d].who)}<br>العقوبات: ${OFF_D[d].pen.map(esc).join("، ")}</p>`).join("")}`;
-  const f=document.createElement("iframe");f.style.cssText="position:fixed;left:-9999px;width:800px;height:600px";document.body.appendChild(f);f.srcdoc=`<html dir="rtl" lang="ar-DZ"><head><meta charset="utf-8"><style>${DOC_CSS}${COMPACT_CSS}</style></head><body><section class="doc compact">${LAT(body)}</section></body></html>`;f.onload=()=>{f.contentWindow.focus();f.contentWindow.print();setTimeout(()=>f.remove(),4000)};
+  previewPrint("تصنيف الأخطاء — القرار 73",body,{wm:false});
 }
 function openOffenses(){
   const d=document.getElementById("dlg");let tk="a",q="";
@@ -1716,6 +1728,12 @@ function roundBar(c){
   return`<div class="rbar"><b>⚖ الإحالات على مجلس التأديب لهذا التلميذ:</b>${(c.rounds||[]).map(R=>chip(R.no,"الإحالة "+R.no+(R.sess&&R.sess.date?" · "+short(R.sess.date):""),cv===R.no,"")).join("")}${openExists?chip(0,"الإحالة "+(n+1)+" (جارية)",cv===0," cur"):`<span class="rnone">${cv?"لا توجد إحالة جارية":""}</span>`}${cv?`<span class="rinfo">أنت تعرض الإحالة ${cv} — تبويبات 4 إلى 11 تخصها وحدها. للعودة اضغط «${openExists?"الإحالة "+(n+1)+" (جارية)":"التقارير"}».</span>`:""}${cv&&!openExists?`<button class="rchip" data-act="gotoRound" data-k="0">↩ العودة للملف</button>`:""}</div>`;
 }
 function roundSel(c){return""}
+function pvCell(c,r,i,act){
+  if(act!=="d1")return"<span style='color:#94a3b8'>—</span>";
+  const d=covered(c,r.id);if(!d)return"<span style='color:#94a3b8'>—</span>";
+  const g=(k,t,lab)=>`<span style="display:inline-flex;align-items:center;gap:3px;margin:1px 4px 1px 0"><b style="font-size:12px">${lab}</b><button type="button" class="sm" data-act="pvDoc" data-i="${i}" data-k="${k}" title="معاينة ${t}">👁</button><button type="button" class="sm" data-act="pvDoc" data-i="${i}" data-k="${k}" data-p="1" title="معاينة ثم طباعة ${t}">🖨</button></span>`;
+  return g("dec","قرار العقوبة","قرار")+g("not","تبليغ الولي","تبليغ الولي");
+}
 function repTable(c){
   if(!c.reporters.length)return"";
   const op=repOpenCase===c.id?repOpen:-1;
@@ -1723,8 +1741,9 @@ function repTable(c){
     const who=[r.name,r.rank,r.subject].filter(x=>x&&String(x).trim()).map(esc).join(" — ")||"<i style='color:#94a3b8'>— لم يُدخل —</i>";
     const dec=act?esc(roundDec(c,r)):"<span style='color:#94a3b8'>لا قرار بعد</span>";
     return`<tr class="${act==="refer"?"rtr-red":""}${i===op?" rtr-on":""}"><td><button class="sm rn" data-act="openRep" data-i="${i}" title="فتح التقرير وتعديله">${i===op?"▼ ":""}تقرير ${String(i+1).padStart(2,"0")}</button></td><td>${r.date?short(r.date):"—"}</td><td dir="ltr" style="text-align:center">${esc(r.time||"—")}</td><td>${who}${r.round?` <span style="display:inline-block;white-space:nowrap;background:#fee2e2;color:#991b1b;border:1px solid #fca5a5;border-radius:999px;padding:0 8px;font-size:11.5px;font-weight:700">مجلس ${r.round}</span>`:""}</td><td>${dec}</td>
+<td class="rt-act">${pvCell(c,r,i,act)}</td>
 <td class="rt-act">${fi>=0?`<button class="sm" data-act="viewFile" data-i="${i}" data-k="${fi}" title="معاينة التقرير الممسوح">👁 معاينة</button>`:`<span class="rt-miss" title="لم يُرفع بعد">⚠</span>`}<label class="sm upl" title="رفع التقرير الممسوح بعد إمضاء المدير">⬆ رفع<input type="file" accept="application/pdf,image/*" multiple hidden data-attach="${i}"></label><button class="sm" data-act="printRep" data-i="${i}" title="طباعة التقرير">🖨 طباعة</button></td></tr>`};
-  return`<div class="rtwrap"><table class="t rtab"><tr><th style="width:96px">التقرير</th><th style="width:100px">تاريخ التقرير</th><th style="width:70px">التوقيت</th><th>المحرر (اللقب والاسم — الرتبة — المادة)</th><th>قرار المدير</th><th style="width:250px">الملف الممسوح</th></tr>${c.reporters.map(row).join("")}</table></div>`;
+  return`<div class="rtwrap"><table class="t rtab"><tr><th style="width:96px">التقرير</th><th style="width:100px">تاريخ التقرير</th><th style="width:70px">التوقيت</th><th>المحرر (اللقب والاسم — الرتبة — المادة)</th><th>قرار المدير</th><th style="width:170px">قرار العقوبة / تبليغ الولي</th><th style="width:250px">الملف الممسوح</th></tr>${c.reporters.map(row).join("")}</table></div>`;
 }
 function drShown(c){return c.decisions.some(d=>d.council==="no"&&!d.fromRep&&!d.fromAbs)}
 function fuStatus(r,act){const miss=[];if(!r.fuStu)miss.push("ملف التلميذ");if(!r.fuGua)miss.push("الولي");if(!r.fuCou)miss.push("مستشار التوجيه");if(act==="refer"&&!r.fuKept)miss.push("ملف المجلس");
@@ -1982,7 +2001,7 @@ function dashHtml(){
   const pts=D.months.map((v,i)=>[14+i*36,110-(v/mM)*90]);
   const kp=(n,t,c)=>`<div class="kpi"><div><b${c?` style="color:${c}"`:""}>${n}</b><span>${t}</span></div></div>`;
   const cl=dashP.cls?D.list.find(o=>o.key===dashP.cls):null;
-  return`<div class="dsh"><div class="bar"><h2>📊 لوحة القيادة</h2><select id="dY" style="min-width:130px">${ys.map(y=>`<option value="${y}" ${y===D.y?"selected":""}>${y}/${y+1}</option>`).join("")}</select>${P.map(x=>`<button class="pill ${dashP.per===x[0]?"on":""}" data-dper="${x[0]}">${x[1]}</button>`).join("")}<span style="flex:1"></span><button class="pill" id="dPrint">🖨 طباعة</button><button class="pill" id="dXls">📤 Excel</button><button class="pill" id="dXls2">📤 Excel المحررين</button></div>
+  return`<div class="dsh"><div class="bar"><h2>📊 لوحة القيادة</h2><select id="dY" style="min-width:130px">${ys.map(y=>`<option value="${y}" ${y===D.y?"selected":""}>${y}/${y+1}</option>`).join("")}</select>${P.map(x=>`<button class="pill ${dashP.per===x[0]?"on":""}" data-dper="${x[0]}">${x[1]}</button>`).join("")}<span style="flex:1"></span><button class="pill" id="dStat">📑 إحصائيات مفصّلة</button><button class="pill" id="dPrint">🖨 طباعة</button><button class="pill" id="dXls">📤 Excel</button><button class="pill" id="dXls2">📤 Excel المحررين</button></div>
   <div class="kpis" style="display:grid!important;padding:0 0 4px;grid-template-columns:repeat(4,1fr)">${kp(D.reps,"تقرير سلوكي")}${kp(D.stu,"تلميذ معني")}${kp(D.d1,"عقوبة من الدرجة الأولى")}${kp(D.ref,"إحالة على المجلس","#b91c1c")}</div>
   <div class="row3">
    <div class="cd"><h3>التقارير حسب المستوى</h3><div class="col">${D.lv.map((v,i)=>`<div style="height:${Math.max(20,v/mx*120)}px;background:${["#3b82f6","#6366f1","#0ea5e9"][i]}">${v}</div>`).join("")}</div><div class="lab"><span>السنة 1</span><span>السنة 2</span><span>السنة 3</span></div></div>
@@ -2008,6 +2027,118 @@ function dashPrintHtml(){
 <h3>حسب الشعبة</h3><table class="g"><tr><th>الشعبة</th><th style="width:15%">التقارير</th></tr>${D.streams.map(x=>`<tr><td>${esc(x[0])}</td><td>${x[1]}</td></tr>`).join("")||'<tr><td colspan="2">—</td></tr>'}</table>
 <h3>حسب القسم</h3><table class="g"><tr><th>القسم</th><th>التلاميذ</th><th>التقارير</th><th>معنيون</th><th>د1</th><th>إحالات</th><th>النسبة</th><th>الحالة</th></tr>${D.list.map(o=>`<tr><td>${esc(o.key)}</td><td>${o.n||"—"}</td><td>${o.rep}</td><td>${o.stu}</td><td>${o.d1}</td><td>${o.ref}</td><td>${o.pct==null?"—":Math.round(o.pct)+"%"}</td><td>${_stTxt[o.st].replace(/^\S+\s/,"")}</td></tr>`).join("")||'<tr><td colspan="8">—</td></tr>'}</table>${offPrintHtml(D)}<h3>الأكثر تحريرًا للتقارير</h3><table class="g"><tr><th>المحرر</th><th>الوظيفة / المادة</th><th>التقارير</th><th>تلاميذ مختلفون</th></tr>${D.au.list.slice(0,15).map(o=>`<tr><td>${esc(o.name)}</td><td>${esc([o.job,o.subject].filter(Boolean).join(" — "))}</td><td>${o.n}</td><td>${o.stu}</td></tr>`).join("")||'<tr><td colspan="4">—</td></tr>'}</table>${sig()}`;
 }
+/* ===== مركز الإحصائيات: تصفية متعددة + تجميع + معاينة وطباعة ===== */
+const MO12=["سبتمبر","أكتوبر","نوفمبر","ديسمبر","جانفي","فيفري","مارس","أفريل","ماي","جوان","جويلية","أوت"];
+const moIdx=iso=>{const d=pd(iso);return d?(d.getMonth()+4)%12:-1};
+const termOf=iso=>{const m=moIdx(iso);return m<0?0:m<=3?1:m<=6?2:3};
+const DEGN=["غير مصنّف","الدرجة 1","الدرجة 2","الدرجة 3","الدرجة 4"];
+const ACTN={refer:"إحالة على المجلس",d1:"عقوبة من الدرجة 1",keep:"حفظ مع توجيه","":"بلا قرار"};
+const STD={
+  lvl:{t:"المستوى",f:x=>x.lvl?"السنة "+x.lvl:"غير محدد",o:x=>x.lvl||9},
+  stream:{t:"الشعبة",f:x=>x.stream||"غير محدد"},
+  cls:{t:"القسم",f:x=>x.cls},
+  stu:{t:"التلميذ",f:x=>x.stu+" — "+x.cls},
+  who:{t:"محرر التقرير",f:x=>x.who||"(بدون اسم)"},
+  subject:{t:"المادة",f:x=>x.subject||"(غير محددة)"},
+  job:{t:"الوظيفة",f:x=>x.job||"(غير محددة)"},
+  mon:{t:"الشهر",f:x=>MO12[moIdx(x.iso)]||"—",o:x=>moIdx(x.iso)},
+  term:{t:"الفصل",f:x=>"الفصل "+termOf(x.iso),o:x=>termOf(x.iso)},
+  deg:{t:"درجة الخطأ",f:x=>DEGN[x.deg],o:x=>x.deg||9},
+  act:{t:"قرار المدير",f:x=>ACTN[x.act]||"بلا قرار"},
+  off:{t:"نوع المخالفة",f:x=>x.off||"(غير محدد)"}
+};
+let SC={y:null,per:"all",mo:0,from:"",to:"",lvl:"",stream:"",cls:"",stu:"",who:"",subject:"",job:"",deg:"",act:"",g1:"cls",g2:"",list:false};
+function flatReps(){
+  const canon={};const cn=(t,k)=>{const v=String(t||"").trim();if(!v)return"";const key=k+"|"+normA(v);return canon[key]||(canon[key]=v)};
+  const out=[];
+  REAL().forEach(c=>{const k=parseCls(c.st.cls);c.reporters.forEach((r,i)=>{
+    const iso=r.date||(c.created||"").slice(0,10);if(!iso)return;const o=OFF_M[r.offId];
+    out.push({c,r,i,iso,sy:schoolYear(iso),lvl:k.lvl,stream:k.stream,cls:k.key,stu:stName(c)||"(بدون اسم)",who:cn(r.name,"w"),job:cn(r.job,"j"),subject:cn(r.subject,"s"),deg:o?o.d:0,off:o?o.t:(r.offense||""),act:r.dirAct||(r.dirPen?"d1":"")});
+  })});
+  return out;
+}
+function scFilter(all){
+  const nowY=schoolYear(new Date().toISOString().slice(0,10));if(SC.y==null)SC.y=nowY;
+  let a,b;
+  if(SC.per==="range"){a=SC.from||"0000-00-00";b=SC.to?SC.to+"~":"9999-99-99"}
+  else if(SC.per==="month"){const m=+SC.mo,cal=((m+8)%12)+1,yy=m<=3?SC.y:SC.y+1;a=`${yy}-${String(cal).padStart(2,"0")}-01`;b=`${yy}-${String(cal).padStart(2,"0")}-32`}
+  else{[a,b]=dashPeriod(SC.per,SC.y)}
+  const q=normA(SC.stu);
+  return all.filter(x=>x.iso>=a&&x.iso<b&&(SC.lvl===""||String(x.lvl)===SC.lvl)&&(!SC.stream||x.stream===SC.stream)&&(!SC.cls||x.cls===SC.cls)&&(!q||normA(x.stu).includes(q))&&(!SC.who||x.who===SC.who)&&(!SC.subject||x.subject===SC.subject)&&(!SC.job||x.job===SC.job)&&(SC.deg===""||String(x.deg)===SC.deg)&&(SC.act===""||(SC.act==="none"?!x.act:x.act===SC.act)));
+}
+function scGroup(rows){
+  const D1=STD[SC.g1],D2=SC.g2?STD[SC.g2]:null;const m=new Map(),cols=new Map();
+  rows.forEach(x=>{const k=D1.f(x);let o=m.get(k);if(!o){o={k,n:0,stu:new Set(),by:new Map(),ord:D1.o?D1.o(x):0};m.set(k,o)}
+    o.n++;o.stu.add(x.c.id);
+    if(D2){const kc=D2.f(x);o.by.set(kc,(o.by.get(kc)||0)+1);const cc=cols.get(kc)||{n:0,ord:D2.o?D2.o(x):0};cc.n++;cols.set(kc,cc)}});
+  const list=[...m.values()].sort(D1.o?((a,b)=>a.ord-b.ord):((a,b)=>b.n-a.n||a.k.localeCompare(b.k,"ar")));
+  let cl=[...cols.entries()].sort(D2&&D2.o?((a,b)=>a[1].ord-b[1].ord):((a,b)=>b[1].n-a[1].n)).map(e=>e[0]);
+  return{list,cols:cl};
+}
+function scDesc(){
+  const per={all:"السنة كاملة",s1:"الفصل الأول",s2:"الفصل الثاني",s3:"الفصل الثالث",month:"شهر "+(MO12[+SC.mo]||""),range:"من "+(SC.from?short(SC.from):"…")+" إلى "+(SC.to?short(SC.to):"…")}[SC.per];
+  const L=[["الفترة",(SC.per==="range"?"":SC.y+"/"+(SC.y+1)+" — ")+per]];
+  if(SC.lvl!=="")L.push(["المستوى",SC.lvl==="0"?"غير محدد":"السنة "+SC.lvl]);
+  if(SC.stream)L.push(["الشعبة",SC.stream]);if(SC.cls)L.push(["القسم",SC.cls]);if(SC.stu.trim())L.push(["التلميذ",SC.stu.trim()]);
+  if(SC.who)L.push(["المحرر",SC.who]);if(SC.subject)L.push(["المادة",SC.subject]);if(SC.job)L.push(["الوظيفة",SC.job]);
+  if(SC.deg!=="")L.push(["الدرجة",DEGN[+SC.deg]]);if(SC.act!=="")L.push(["القرار",SC.act==="none"?"بلا قرار":ACTN[SC.act]]);
+  return L;
+}
+function scTable(R,print){
+  const G=scGroup(R),tot=R.length||1;const D1=STD[SC.g1],D2=SC.g2?STD[SC.g2]:null;const mx=Math.max(1,...G.list.map(o=>o.n));
+  const cls=print?'class="g"':"";
+  const head=`<tr><th style="width:36px">#</th><th>${D1.t}</th>${G.cols.map(c=>`<th>${esc(c)}</th>`).join("")}<th>التقارير</th><th>تلاميذ مختلفون</th><th>النسبة</th>${print?"":"<th style='width:22%'></th>"}</tr>`;
+  const body=G.list.map((o,i)=>`<tr><td>${i+1}</td><td><b>${esc(o.k)}</b></td>${G.cols.map(c=>`<td>${o.by.get(c)||""}</td>`).join("")}<td><b>${o.n}</b></td><td>${o.stu.size}</td><td>${Math.round(o.n/tot*1000)/10}%</td>${print?"":`<td><div style="height:10px;border-radius:5px;background:#3b82f6;width:${Math.max(3,o.n/mx*100)}%"></div></td>`}</tr>`).join("");
+  const foot=`<tr><th></th><th>المجموع</th>${G.cols.map(c=>`<th>${G.list.reduce((s,o)=>s+(o.by.get(c)||0),0)}</th>`).join("")}<th>${R.length}</th><th>${new Set(R.map(x=>x.c.id)).size}</th><th>100%</th>${print?"":"<th></th>"}</tr>`;
+  return R.length?`<table ${print?cls:'class="t" style="width:100%"'}>${head}${body}${foot}</table>`:'<div class="empty">لا توجد تقارير تطابق هذه التصفية.</div>';
+}
+function scPrintHtml(R){
+  const D1=STD[SC.g1],D2=SC.g2?STD[SC.g2]:null;
+  const det=SC.list?`<h3>قائمة التقارير (${R.length})</h3><table class="g"><tr><th style="width:5%">#</th><th style="width:12%">التاريخ</th><th>التلميذ</th><th style="width:11%">القسم</th><th>المحرر</th><th style="width:12%">المادة</th><th>المخالفة</th><th style="width:15%">القرار</th></tr>${[...R].sort((a,b)=>a.iso.localeCompare(b.iso)).map((x,i)=>`<tr><td>${i+1}</td><td>${short(x.iso)}</td><td>${esc(x.stu)}</td><td>${esc(x.cls)}</td><td>${esc(x.who||"—")}</td><td>${esc(x.subject||"—")}</td><td>${esc(x.off||"—")}</td><td>${esc(ACTN[x.act]||"بلا قرار")}</td></tr>`).join("")}</table>`:"";
+  return`${hdr({sess:{}},{date:new Date().toISOString().slice(0,10)})}<h1>إحصائيات التقارير السلوكية</h1>
+<div class="bx" style="min-height:0;margin-bottom:8px">${scDesc().map(x=>`<b>${x[0]}:</b> ${esc(x[1])}`).join(" &nbsp;|&nbsp; ")}<br><b>التجميع حسب:</b> ${D1.t}${D2?" × "+D2.t:""} &nbsp;|&nbsp; <b>عدد التقارير:</b> ${R.length} &nbsp;|&nbsp; <b>تلاميذ مختلفون:</b> ${new Set(R.map(x=>x.c.id)).size}</div>
+${scTable(R,true)}${det}${sig()}`;
+}
+function openStatsCenter(){
+  const d=document.getElementById("dlg");const all=flatReps();
+  const nowY=schoolYear(new Date().toISOString().slice(0,10));if(SC.y==null)SC.y=nowY;
+  const ys=[...new Set([...all.map(x=>x.sy).filter(x=>x!=null),nowY])].sort((a,b)=>b-a);
+  const base=all.filter(x=>x.sy===SC.y||SC.per==="range");
+  const U=f=>[...new Set(base.map(f).filter(Boolean))].sort((a,b)=>String(a).localeCompare(String(b),"ar"));
+  const sel=(id,v,opts,first)=>`<select id="${id}"><option value="">${first}</option>${opts.map(o=>{const val=Array.isArray(o)?o[0]:o,lab=Array.isArray(o)?o[1]:o;return`<option value="${esc(val)}" ${String(v)===String(val)?"selected":""}>${esc(lab)}</option>`}).join("")}</select>`;
+  const dimOpts=(cur,none)=>`<select id="${none?"scG2":"scG1"}">${none?`<option value="">— بدون —</option>`:""}${Object.entries(STD).map(([k,v])=>`<option value="${k}" ${cur===k?"selected":""}>${v.t}</option>`).join("")}</select>`;
+  const R=scFilter(all);
+  d.style.width="min(1150px,96vw)";d.addEventListener("close",()=>{d.style.width=""},{once:true});
+  document.getElementById("dlgBody").innerHTML=`<div class="row"><h2 style="margin:0">📑 مركز الإحصائيات</h2><span class="hint" style="flex:1">اختر التصفية ثم طريقة التجميع، وبعدها عاين الجدول واطبعه.</span><button id="dClose" class="pri">إغلاق</button></div>
+  <div class="card" style="padding:10px"><div class="scg">
+   <label>السنة: <select id="scY">${ys.map(y=>`<option value="${y}" ${y===SC.y?"selected":""}>${y}/${y+1}</option>`).join("")}</select></label>
+   <label>الفترة: <select id="scP">${[["all","السنة كاملة"],["s1","الفصل 1"],["s2","الفصل 2"],["s3","الفصل 3"],["month","شهر محدد"],["range","من تاريخ إلى تاريخ"]].map(x=>`<option value="${x[0]}" ${SC.per===x[0]?"selected":""}>${x[1]}</option>`).join("")}</select></label>
+   ${SC.per==="month"?`<select id="scM">${MO12.map((m,i)=>`<option value="${i}" ${+SC.mo===i?"selected":""}>${m}</option>`).join("")}</select>`:""}
+   ${SC.per==="range"?`<label>من <input type="date" id="scF" value="${SC.from}"></label><label>إلى <input type="date" id="scT" value="${SC.to}"></label>`:""}
+  </div><div class="scg" style="margin-top:8px">
+   ${sel("scL",SC.lvl,[["1","السنة 1"],["2","السنة 2"],["3","السنة 3"],["0","غير محدد"]],"كل المستويات")}
+   ${sel("scS",SC.stream,U(x=>x.stream),"كل الشعب")}
+   ${sel("scC",SC.cls,U(x=>x.cls),"كل الأقسام")}
+   <input id="scU" placeholder="🔍 اسم التلميذ" value="${esc(SC.stu)}" style="width:150px">
+   ${sel("scW",SC.who,U(x=>x.who),"كل المحررين (الأساتذة)")}
+   ${sel("scB",SC.subject,U(x=>x.subject),"كل المواد")}
+   ${sel("scJ",SC.job,U(x=>x.job),"كل الوظائف")}
+   ${sel("scD",SC.deg,[["1","الدرجة 1"],["2","الدرجة 2"],["3","الدرجة 3"],["4","الدرجة 4"],["0","غير مصنّف"]],"كل الدرجات")}
+   ${sel("scA",SC.act,[["d1","عقوبة د1"],["refer","إحالة على المجلس"],["keep","حفظ مع توجيه"],["none","بلا قرار"]],"كل القرارات")}
+  </div><div class="row" style="gap:10px;flex-wrap:wrap;margin-top:8px;align-items:center"><label><b>جمّع حسب:</b> ${dimOpts(SC.g1,false)}</label><label><b>وفصّل حسب:</b> ${dimOpts(SC.g2,true)}</label><label class="chk"><input type="checkbox" id="scLst" ${SC.list?"checked":""}> إرفاق قائمة التقارير عند الطباعة</label><span style="flex:1"></span><button id="scRst">↺ تصفير</button><button id="scPrev" class="pri">👁 معاينة وطباعة</button><button id="scX">⬇ Excel</button></div></div>
+  <div class="row" style="margin-top:6px"><b>${R.length}</b> تقرير — <b>${new Set(R.map(x=>x.c.id)).size}</b> تلميذ</div>
+  <div style="max-height:46vh;overflow:auto">${scTable(R,false)}</div>`;
+  const re=()=>openStatsCenter();
+  const bind=(id,k,f)=>{const e=document.getElementById(id);if(e)e.onchange=()=>{SC[k]=f?f(e):e.value;if(k==="y"||k==="per"){SC.lvl=SC.stream=SC.cls=SC.who=SC.subject=SC.job=""}re()}};
+  bind("scY","y",e=>+e.value);bind("scP","per");bind("scM","mo");bind("scF","from");bind("scT","to");bind("scL","lvl");bind("scS","stream");bind("scC","cls");bind("scW","who");bind("scB","subject");bind("scJ","job");bind("scD","deg");bind("scA","act");bind("scG1","g1");bind("scG2","g2");
+  bind("scLst","list",e=>e.checked);
+  const u=document.getElementById("scU");u.oninput=()=>{SC.stu=u.value};u.onchange=re;u.onkeydown=e=>{if(e.key==="Enter")re()};
+  document.getElementById("scRst").onclick=()=>{SC={y:SC.y,per:"all",mo:0,from:"",to:"",lvl:"",stream:"",cls:"",stu:"",who:"",subject:"",job:"",deg:"",act:"",g1:"cls",g2:"",list:false};re()};
+  document.getElementById("scPrev").onclick=()=>previewPrint("إحصائيات التقارير السلوكية",scPrintHtml(R));
+  document.getElementById("scX").onclick=()=>{const G=scGroup(R),D1=STD[SC.g1];writeXlsx(`إحصائيات_${D1.t}_${SC.y}_${SC.y+1}.xlsx`,[D1.t,...G.cols,"التقارير","تلاميذ مختلفون","النسبة %"],G.list.map(o=>[o.k,...G.cols.map(c=>o.by.get(c)||""),o.n,o.stu.size,Math.round(o.n/(R.length||1)*1000)/10]),[34,...G.cols.map(()=>12),10,14,10])};
+  document.getElementById("dClose").onclick=()=>{d.close();rerender()};
+  if(!d.open)d.showModal();
+}
 document.querySelectorAll(".tb-btns button").forEach(b=>{const t=b.querySelector(".t");if(t&&!b.title)b.title=t.textContent});
 document.getElementById("bGrp").onclick=openGroups;
 document.getElementById("bIntro").onclick=()=>playIntro();
@@ -2017,10 +2148,11 @@ document.addEventListener("click",e=>{
   const pr=t.closest("[data-dper]");if(pr){dashP.per=pr.dataset.dper;dashP.cls=null;rerender();return}
   const tr=t.closest("[data-dcls]");if(tr){dashP.cls=dashP.cls===tr.dataset.dcls?null:tr.dataset.dcls;rerender();return}
   const op=t.closest("[data-dopen]");if(op){curId=op.dataset.dopen;tab="rp";rerender();return}
-  if(t.id==="dPrint"){const f=document.createElement("iframe");f.style.cssText="position:fixed;left:-9999px;width:800px;height:600px";document.body.appendChild(f);f.srcdoc=`<html dir="rtl" lang="ar-DZ"><head><meta charset="utf-8"><style>${DOC_CSS}${COMPACT_CSS}</style></head><body><section class="doc compact">${LAT(dashPrintHtml())}</section></body></html>`;f.onload=()=>{f.contentWindow.focus();f.contentWindow.print();setTimeout(()=>f.remove(),4000)};return}
+  if(t.id==="dPrint"){previewPrint("لوحة متابعة التقارير السلوكية",dashPrintHtml(),{wm:false});return}
+  if(t.id==="dStat"){openStatsCenter();return}
   if(t.id==="dGrpE"){openGroups();return}
   if(t.id==="dGrpX"){const D=dashData(),inP=i=>i&&i>=D.a&&i<D.b;writeXlsx(`فوج_${dashP.cls}_${D.y}_${D.y+1}.xlsx`,["التلميذ","غ م أيام","غ م حصص","غ غ م أيام","غ غ م حصص","التقارير","عقوبة د2/د3"],grpView(dashP.cls,dashP.per,inP).map(x=>[x.name,x.ab.jd,x.ab.js,x.ab.ud,x.ab.us,x.rep,x.deg?"درجة "+x.deg:""]),[30,10,10,10,10,10,14]);return}
-  if(t.id==="dGrpP"){const D=dashData();const f=document.createElement("iframe");f.style.cssText="position:fixed;left:-9999px;width:800px;height:600px";document.body.appendChild(f);f.srcdoc=`<html dir="rtl" lang="ar-DZ"><head><meta charset="utf-8"><style>${DOC_CSS}${COMPACT_CSS}</style></head><body><section class="doc compact">${LAT(grpPrintHtml(D))}</section></body></html>`;f.onload=()=>{f.contentWindow.focus();f.contentWindow.print();setTimeout(()=>f.remove(),4000)};return}
+  if(t.id==="dGrpP"){const D=dashData();previewPrint("فوج القسم — الغيابات والتقارير",grpPrintHtml(D),{wm:false});return}
   if(t.id==="dXls2"){const D=dashData();writeXlsx(`محررو_التقارير_${D.y}_${D.y+1}.xlsx`,["المحرر","الوظيفة","المادة","التقارير","تلاميذ مختلفون","الحالة"],D.au.list.map(o=>[o.name,o.job,o.subject,o.n,o.stu,_stTxt[o.st].replace(/^\S+\s/,"")]),[30,24,20,10,14,18]);return}
   if(t.id==="dXls"){const D=dashData();writeXlsx(`لوحة_القيادة_${D.y}_${D.y+1}.xlsx`,["القسم","المستوى","عدد التلاميذ","التقارير","تلاميذ معنيون","درجة أولى","إحالات","النسبة %","الحالة"],D.list.map(o=>[o.key,o.lvl||"",o.n||"",o.rep,o.stu,o.d1,o.ref,o.pct==null?"":Math.round(o.pct),_stTxt[o.st].replace(/^\S+\s/,"")]),[30,8,12,10,12,10,10,10,18])}
 });
@@ -2076,7 +2208,7 @@ document.getElementById("bDemo").onclick=()=>{
   if(DB.cases.some(c=>c.demo)&&!confirm("إعادة الملف النموذجي إلى حالته الأصلية الكاملة؟ (تُمسح أي تعديلات عليه)"))return;
   DB.cases=DB.cases.filter(c=>!c.demo);const c=makeDemo();c.demoV=3;DB.cases.push(c);demoScan(c);curId=c.id;tab="st";dashView=false;save();rerender();
 };
-const APP_VER="1.0.14";
+const APP_VER="1.0.15";
 const verNow=()=>{try{return(window.appApi&&window.appApi.version())||APP_VER}catch(e){return APP_VER}};
 document.getElementById("ver").textContent="الإصدار "+verNow();
 (function(){const T=document.getElementById("clkT"),D=document.getElementById("clkD");
@@ -2397,7 +2529,7 @@ function bindLock(mode){
     tmpKey=newKey();AUTH={u,m:30,p:await mkHash(p),k:await mkHash(normKey(tmpKey))};authSave();showLock("key")});
   if(mode==="key"){
     $l("lkCp").onclick=()=>{try{navigator.clipboard.writeText(tmpKey);lkMsg("تم النسخ.",1)}catch(e){lkMsg("انسخه يدويًا.")}};
-    $l("lkPr").onclick=()=>{const w=window.open("","_blank");if(w){w.document.write(`<html dir="rtl"><body style="font-family:Tahoma;padding:40px"><h2>مفتاح استرجاع الدخول</h2><p>${esc(S.school||"")} — EduDiscipline</p><p style="font:bold 28px Consolas;direction:ltr">${esc(tmpKey)}</p><p>احتفظ به في مكان آمن.</p></body></html>`);w.document.close();w.print()}};
+    $l("lkPr").onclick=()=>previewPrint("مفتاح استرجاع الدخول",`<h1>مفتاح استرجاع الدخول</h1><p style="text-align:center">${esc(S.school||"")} — EduDiscipline</p><p style="font:bold 28px Consolas;direction:ltr;text-align:center">${esc(tmpKey)}</p><p style="text-align:center">احتفظ به في مكان آمن.</p>`);
     $l("lkOk").onchange=()=>{go.disabled=!$l("lkOk").checked};
     go.onclick=()=>{tmpKey="";unlock()}}
   if(mode==="recover")go.onclick=busy(async()=>{
